@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conf Rundown</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e0e10;
+    --surface: #18181c;
+    --border: #2a2a32;
+    --accent: #e8ff47;
+    --muted: #6b6b80;
+    --text: #e8e8f0;
+    --text-dim: #9999b0;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    padding: 2rem;
+  }
+
+  .page {
+    max-width: 820px;
+    margin: 0 auto;
+  }
+
+  header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2.5rem;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .header-left h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .header-left h1 span {
+    color: var(--accent);
+  }
+
+  .header-left p {
+    color: var(--muted);
+    font-size: 0.75rem;
+    margin-top: 0.4rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .badge {
+    background: var(--accent);
+    color: #0e0e10;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.7rem;
+    border-radius: 2px;
+    white-space: nowrap;
+    align-self: center;
+  }
+
+  .tldr-block {
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 2rem;
+    background: rgba(232, 255, 71, 0.03);
+  }
+
+  .tldr-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    display: block;
+    margin-bottom: 0.6rem;
+  }
+
+  .tldr-oneliner {
+    font-size: 0.85rem;
+    color: var(--text);
+    line-height: 1.6;
+    font-style: italic;
+  }
+
+  .tldr-detail {
+    border-top: 1px solid rgba(232, 255, 71, 0.2) !important;
+  }
+
+  .tldr-detail ul li::before {
+    color: var(--accent);
+  }
+
+  .tldr-detail strong {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .talks {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .talk {
+    background: var(--surface);
+    padding: 1.25rem 1.5rem;
+    cursor: pointer;
+    transition: background 0.15s;
+    position: relative;
+  }
+
+  .talk:hover { background: #1e1e24; }
+
+  .talk-header {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  .talk-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text);
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .tag {
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 0.15rem 0.45rem;
+    border-radius: 2px;
+    white-space: nowrap;
+    opacity: 0.85;
+  }
+
+  .talk-tldr {
+    margin-top: 0.6rem;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  .talk-tldr strong {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .expand-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    cursor: pointer;
+    margin-top: 0.75rem;
+    padding: 0;
+    letter-spacing: 0.05em;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    transition: color 0.15s;
+  }
+  .expand-btn:hover { color: var(--accent); }
+
+  .detail {
+    display: none;
+    margin-top: 0.85rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    line-height: 1.7;
+  }
+  .detail.open { display: block; }
+
+  .detail ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .detail ul li::before {
+    content: '→ ';
+    color: var(--accent);
+  }
+
+  .detail-subhead {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0.9rem 0 0.35rem;
+    opacity: 0.8;
+  }
+
+  .detail .so-what {
+    margin-top: 0.75rem;
+    padding: 0.6rem 0.85rem;
+    background: rgba(232, 255, 71, 0.05);
+    border-left: 2px solid var(--accent);
+    color: var(--text-dim);
+    font-style: italic;
+  }
+
+  .nerd-section {
+    margin-top: 2.5rem;
+  }
+
+  .nerd-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .nerd-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #c084fc;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .nerd-section .talks {
+    border-color: #3b2060;
+    background: #3b2060;
+  }
+
+  .nerd-section .talk {
+    background: #130d1f;
+  }
+
+  .nerd-section .talk:hover {
+    background: #1a1128;
+  }
+
+  .nerd-section .tag {
+    color: #c084fc;
+    border-color: #c084fc;
+  }
+
+  .nerd-section .talk-tldr strong {
+    color: #c084fc;
+  }
+
+  .nerd-section .expand-btn:hover {
+    color: #c084fc;
+  }
+
+  .nerd-section .detail ul li::before {
+    color: #c084fc;
+  }
+
+  .nerd-section .detail .so-what {
+    border-left-color: #c084fc;
+    background: rgba(192, 132, 252, 0.05);
+  }
+
+  .nerd-section .detail-subhead {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #c084fc;
+    margin: 1rem 0 0.4rem;
+  }
+
+  footer {
+    margin-top: 2rem;
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-align: center;
+    letter-spacing: 0.05em;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="header-left">
+      <h1>CityJS Conf <span>Rundown</span></h1>
+      <p>10 min catchup · 8 talks · April 2026</p>
+    </div>
+    <span class="badge">Internal Only</span>
+  </header>
+
+  <div class="tldr-block">
+    <div class="tldr-top">
+      <span class="tldr-label">TL;DR</span>
+      <button class="expand-btn" onclick="toggle(this)" data-label="▶ the full picture" style="margin-top:0.4rem">▶ the full picture</button>
+    </div>
+    <div class="detail tldr-detail">
+      <p style="margin-bottom:0.75rem;color:var(--text-dim)">AI is eating the stack from every angle simultaneously — and the industry is scrambling to respond at every layer.</p>
+      <ul>
+        <li>The <strong>interface layer</strong> is being reinvented (MCP, generative UI, voice-driven UX)</li>
+        <li>The <strong>coding layer</strong> is being reinvented (vibe engineering, AI-authored React)</li>
+        <li>The <strong>platform layer</strong> is catching up fast (Node 24 built-ins, native web APIs killing libraries)</li>
+        <li>The <strong>observability layer</strong> is finally reaching the frontend (OTel)</li>
+        <li>The <strong>data layer</strong> has unsolved problems (JSBT addressing what JSON never could)</li>
+        <li>The <strong>security layer</strong> is losing ground (AI writes vulnerabilities as fast as it writes features)</li>
+        <li>And one legend is quietly asking <strong>"what if we just started over?"</strong> (Misty)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="talks">
+
+    <div class="talk">
+      <div class="talk-header">
+        <div class="talk-title">UX is Changing — MCP & the End of Click-Driven UI</div>
+        <span class="tag">AI + UX</span>
+      </div>
+      <div class="talk-tldr">UX is moving from "click boxes" to <strong>voice/intent-driven interfaces</strong>. The JS dev's role is shifting — we're now wiring up MCP components so AI can take actions on behalf of users, not just display data.</div>
+      <button class="expand-btn" onclick="toggle(this)">▶ more</button>
+      <div class="detail">
+        <ul>
+          <li>Traditional UI = developer defines every interaction. MCP UI = LLM calls tools and renders outcomes.</li>
+          <li>Accessibility gets simpler at the surface (just talk to it) but harder underneath (who's responsible when the model misunderstands?).</li>
+          <li>JavaScript devs become "tool authors" — exposing capabilities the AI can call, not just pages users click.</li>
+        </ul>
+        <div class="so-what">So what? We should start thinking about which parts of our UI could be exposed as MCP tools vs. traditional components.</div>
+      </div>
+    </div>
+
+    <div class="talk">
+      <div class="talk-header">
+        <div class="talk-title">Vibe Coding vs. Vibe Engineering</div>
+        <span class="tag">AI + Dev Culture</span>
+      </div>
+      <div class="talk-tldr"><strong>Vibe coding</strong> = prompting your way to working software, no deep understanding needed. <strong>Vibe engineering</strong> = using AI as a force-multiplier while still owning the architecture, the tradeoffs, and the consequences.</div>
+      <button class="expand-btn" onclick="toggle(this)">▶ more</button>
+      <div class="detail">
+        <ul>
+          <li>Vibe coding gets you 80% fast but the last 20% bites hard — debugging AI slop requires understanding you didn't build.</li>
+          <li>Vibe engineering means you still reason about systems; AI handles the syntax and boilerplate.</li>
+          <li>History echoes: jQuery → Angular → React all felt like "cheating" at the time. This is just the next cycle.</li>
+          <li>Frontend is the most affected — LLMs are surprisingly good at UI code.</li>
+        </ul>
+        <div class="so-what">So what? The bar isn't "can AI write this?" — it's "do I understand what it wrote well enough to own it in production?"</div>
+      </div>
+    </div>
+
+    <div class="talk">
+      <div class="talk-header">
+        <div class="talk-title">Node.js in 2026 — Fewer Deps, More Built-ins</div>
+        <span class="tag">Node.js</span>
+      </div>
+      <div class="talk-tldr">Node has quietly eaten its own ecosystem. <strong>TypeScript, test runner, .env, fetch, SQLite, watch mode</strong> — all built in now. Time to audit your package.json and ditch the dead weight. Also: get on Node 24 LTS.</div>
+      <button class="expand-btn" onclick="toggle(this)">▶ more</button>
+      <div class="detail">
+        <ul>
+          <li>Native TypeScript support — no build step required for running TS files directly.</li>
+          <li><code>node:test</code> + <code>node:assert</code> replace Jest/Mocha for simple cases.</li>
+          <li>Built-in <code>.env</code> loading and <code>fetch</code> (via Undici) — no more dotenv or node-fetch.</li>
+          <li><code>node:sqlite</code> for embedded DB — handy for local tooling and CLIs.</li>
+          <li>Permission System is now stable — opt-in sandboxing for file/network access.</li>
+          <li>OIDC-based npm publishing ties releases to CI/CD provenance — big security win.</li>
+          <li>Node is open-governance / community-run — no single corporate owner.</li>
+        </ul>
+        <div class="so-what">So what? Every dep you remove is an attack surface you eliminate. Worth a quick audit on our services.</div>
+      </div>
+    </div>
+
+    <div class="talk">
+      <div class="talk-header">
+        <div class="talk-title">Generative UI — Beyond Static React Components</div>
+        <span class="tag">React + AI</span>
+      </div>
+      <div class="talk-tldr">React components are about to get weird. Instead of fixed component trees, <strong>LLMs can now author and orchestrate UI on the fly</strong>. Think: React as a runtime the AI writes against, not just a framework we write in.</div>
+      <button class="expand-btn" onclick="toggle(this)">▶ more</button>
+      <div class="detail">
+        <div class="detail-subhead" style="margin-top:0">The Historical Parallel</div>
+        <ul>
+          <li>React's key insight wasn't the virtual DOM or JSX — it was the <em>component model</em>. Composable, precise control over how UI is created and reused unlocked a generation of quality interfaces.</li>
+          <li>We're at an equivalent inflection point. The question isn't "will AI change UI?" — it's "what's the new primitive?"</li>
+        </ul>
+
+        <div class="detail-subhead">The Spectrum of Generative UI</div>
+        <ul>
+          <li><strong>Tier 1 — Static templates as tools:</strong> LLM picks from pre-built React components exposed as tool definitions. Safest, most predictable. The AI decides <em>which</em> component, not <em>how</em> to build it.</li>
+          <li><strong>Tier 2 — Config-driven / declarative:</strong> LLM outputs a JSON schema; your app interprets it and builds the component tree. The model authors data, not code.</li>
+          <li><strong>Tier 3 — Fully generative:</strong> LLM writes actual React code on the fly, streamed and rendered live. No predefined components. This is where it gets genuinely interesting — and genuinely risky.</li>
+        </ul>
+
+        <div class="detail-subhead">The Honest Admission</div>
+        <ul>
+          <li>Speaker's take: most LLMs are better at writing frontend code than he is. Not self-deprecation — a design constraint to work <em>with</em>, not against.</li>
+          <li>If the model writes better JSX than you, the smart move is to let it — and focus your energy on architecture: sandboxing, validation, state management, trust boundaries.</li>
+        </ul>
+
+        <div class="detail-subhead">What This Means in Practice</div>
+        <ul>
+          <li>Component authorship shifts from "write the component" to "define the schema of what components are possible."</li>
+          <li>The render pipeline becomes a trust boundary — how much of what the LLM produces do you actually execute?</li>
+          <li>Testing gets strange. How do you write unit tests for UI that doesn't exist yet?</li>
+          <li>Same transition the backend went through with code generation and ORMs — just faster and more visible.</li>
+        </ul>
+        <div class="so-what">So what? Map your own component library against this spectrum. Which components could you safely expose as LLM tools today? That's a concrete experiment worth running in a sprint.</div>
+      </div>
+    </div>
+
+    <div class="talk">
+      <div class="talk-header">
+        <div class="talk-title">OpenTelemetry for the Frontend (Yes, Really)</div>
+        <span class="tag">Observability</span>
+      </div>
+      <div class="talk-tldr">Backend has had OTel for ages. Frontend is finally catching up. <strong>Logs, metrics, and traces in the browser</strong> — using the same signals your SREs already know. Bonus: demo used Java tooling on the collector side.</div>
+      <button class="expand-btn" onclick="toggle(this)">▶ more</button>
+      <div class="detail">
+        <ul>
+          <li>OTel Web / Client Instrumentation libraries are maturing enough to use in prod.</li>
+          <li>Key signals to capture: page load traces, interaction latency, JS errors, resource timing.</li>
+          <li>Same OTel collector infrastructure your backend uses — unified observability story.</li>
+          <li>Total Blocking Time and LCP are natural candidates for trace spans.</li>
+        </ul>
+        <div class="so-what">So what? If we instrument our frontend with OTel, our on-call team can correlate frontend issues with backend traces — no more guessing if it's the API or the client.</div>
+      </div>
+    </div>
+
+    <div class="talk">
+      <div class="talk-header">
+        <div class="talk-title">Delete Your Form Library — Native APIs Are Enough</div>
+        <span class="tag">Web APIs</span>
+      </div>
+      <div class="talk-tldr">Formik, React Hook Form — often unnecessary in 2026. <strong>Constraint Validation API + Popover API + native HTML validation</strong> can handle complex, accessible forms with zero bundle cost. Measurable TBT improvements shown.</div>
+      <button class="expand-btn" onclick="toggle(this)">▶ more</button>
+      <div class="detail">
+        <ul>
+          <li>Constraint Validation API: built-in validity states, custom messages, checkValidity().</li>
+          <li>Popover API handles floating validation messages natively, no JS positioning libs needed.</li>
+          <li>Bundle diff is significant — form libraries are surprisingly heavy for what they do.</li>
+          <li>This is a pattern across the platform: Intersection Observer ate scroll libraries, View Transitions are replacing router animations, etc.</li>
+        </ul>
+        <div class="so-what">So what? Before adding a dep for forms/UI behaviour, check if the browser does it now. It often does.</div>
+      </div>
+    </div>
+
+    <div class="talk">
+      <div class="talk-header">
+        <div class="talk-title">JSBT — A Binary Format Designed for JS Object Graphs</div>
+        <span class="tag">Serialization</span>
+      </div>
+      <div class="talk-tldr">JSON treats JS data like a tree. JS data is actually a <strong>graph</strong> — circular refs, Maps, Sets, TypedArrays. JSBT is a new binary format that serializes the graph faithfully, with massive size wins (10k objects → 62 KB).</div>
+      <button class="expand-btn" onclick="toggle(this)">▶ more</button>
+      <div class="detail">
+        <div class="detail-subhead" style="margin-top:0">Why Every Other Format Falls Short</div>
+        <ul>
+          <li><strong>JSON</strong> — can't handle circular refs, <code>undefined</code>, <code>NaN</code>, <code>-0</code>, <code>Map</code>, <code>Set</code>, <code>BigInt</code>. You've been shimming this forever.</li>
+          <li><strong>Protobuf / Avro / Thrift</strong> — schema-first, great for cross-language contracts, useless for ad-hoc JS structures without IDL files and code gen.</li>
+          <li><strong>MessagePack / CBOR</strong> — compact but still model data as trees. No circular refs, no shared references, no real JS types.</li>
+          <li>JSBT is the only binary format designed exclusively for JS ↔ JS communication.</li>
+        </ul>
+
+        <div class="detail-subhead">What JSBT Actually Supports</div>
+        <ul>
+          <li>Circular and shared references — preserved, not flattened. <code>obj1 === obj2</code> stays true after a round-trip.</li>
+          <li><code>Map</code>, <code>Set</code>, <code>Date</code>, <code>BigInt</code>, <code>TypedArray</code>, <code>Symbol</code> — all first-class.</li>
+          <li>Class instances — encode via <code>toJSBT()</code> / <code>toJSON()</code> / <code>valueOf()</code>, optionally reconstruct to real instances with factory registration.</li>
+          <li>Streaming decode — parse messages before the full payload arrives. Good for WebSockets and IPC.</li>
+          <li>No schemas, no code gen, no runtime dependencies.</li>
+        </ul>
+
+        <div class="detail-subhead">The Numbers</div>
+        <ul>
+          <li>Simple flat objects: JSBT is actually <em>slower and bigger</em> than JSON here — it's not trying to win that fight.</li>
+          <li>Complex JS graphs (circular refs, Maps, TypedArrays): JSON throws, Protobuf silently drops data, MsgPack stack overflows. JSBT just works.</li>
+          <li>10,000 repetitive objects: JSON = 4.46 MB · Protobuf = 2.96 MB · JSBT = <strong>62.7 KB</strong>. That's 73× smaller than JSON — because it deduplicates repeated keys, values, and entire structures via its ref system.</li>
+        </ul>
+
+        <div class="detail-subhead">Sweet Spots</div>
+        <ul>
+          <li>Node ↔ Node, Node ↔ Browser, Worker threads, Electron IPC</li>
+          <li>Financial feeds, order books, analytics — anything with large repetitive payloads</li>
+          <li>In-memory state snapshots (caches, graphs, session state)</li>
+          <li>If your data is small simple JSON objects — just use JSON. JSBT says so itself in the docs.</li>
+        </ul>
+        <div class="so-what">So what? Install it: <code>npm i @cheprasov/jsbt</code>. If we have any Node ↔ Node pipes shipping large structured payloads, this is a straight swap worth benchmarking.</div>
+      </div>
+    </div>
+
+    <div class="talk">
+      <div class="talk-header">
+        <div class="talk-title">AI-Generated Code Security — Semgrep in Your CI</div>
+        <span class="tag">Security</span>
+      </div>
+      <div class="talk-tldr">AI writes code fast. It also <strong>quietly introduces injection flaws, leaks secrets, and autocompletes vulnerabilities</strong>. Semgrep is a free, open-source static analysis tool that catches this before prod — and it integrates into GitHub Actions in minutes.</div>
+      <button class="expand-btn" onclick="toggle(this)">▶ more</button>
+      <div class="detail">
+        <ul>
+          <li>LLM-generated snippets often carry training data patterns that are insecure — SQL injection, unsafe deserialization, hardcoded creds.</li>
+          <li>Copilot autocomplete has been caught completing API keys from context — real risk in monorepos.</li>
+          <li>Semgrep rules are semantic — they understand code structure, not just text patterns.</li>
+          <li>Pre-built JS/TS/Node rulesets available. Custom rules are writable in YAML.</li>
+          <li>CI integration: one GitHub Actions step, no agents, no expensive SaaS required.</li>
+        </ul>
+        <div class="so-what">So what? We should add Semgrep to at least one service's CI as a trial. Low effort, meaningful coverage, especially given how much AI-assist we're all using now.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="nerd-section">
+    <div class="nerd-header">
+      <span class="nerd-label">◈ for super nerds only</span>
+    </div>
+
+    <div class="talks" style="margin-top:0">
+      <div class="talk">
+        <div class="talk-header">
+          <div class="talk-title">Met Douglas Crockford — He's Building a Whole New Language</div>
+          <span class="tag">Legend Spotted</span>
+        </div>
+        <div class="talk-tldr">
+          Creator of JSON, author of <em>JavaScript: The Good Parts</em>. His life's current work is <strong>Misty</strong> — a programming language designed from scratch to fix everything he thinks is wrong with modern software, including JavaScript itself.
+          <br><br>
+          <a href="https://mistysystem.com" target="_blank" style="color:var(--accent);text-decoration:none;font-size:0.75rem;">mistysystem.com ↗</a>
+        </div>
+        <button class="expand-btn" onclick="toggle(this)">▶ more</button>
+        <div class="detail">
+          <div class="detail-subhead">The Big Ideas</div>
+          <ul>
+            <li><strong>Actor model at its core</strong> — a Misty app is a swarm of actors, possibly across many machines, communicating only by message passing. No shared state, no race conditions by design.</li>
+            <li><strong>Fail early, fail loud</strong> — actors are explicitly designed to fail often and inform other actors when they do. Because failure lands in a known state, recovery is straightforward. This is the opposite of "defensive programming."</li>
+            <li><strong>Capability security</strong> — subprograms only get authority for what they actually need to do. Third-party code can be included without trust — the capability model enforces the boundary. This is how Crockford thinks we should have been doing security all along.</li>
+            <li><strong>Transitional by intent</strong> — he knows a pure actor language won't get adopted. So Misty also supports conventional mutation and side effects — but they're opt-in and explicit. You have to say <code>assign</code> to mutate, and <code>call</code> to invoke a side effect. Everything else is assumed pure.</li>
+          </ul>
+
+          <div class="detail-subhead">The Syntax Opinions</div>
+          <ul>
+            <li><strong>= means equals</strong> — because mutation requires <code>assign</code>, the <code>=</code> sign is freed up to mean actual equality. No more <code>===</code>. JavaScript has 20 assignment operators; Misty has one, and it's a keyword.</li>
+            <li><strong>No reserved words</strong> — context determines meaning, not a blacklist of forbidden identifiers.</li>
+            <li><strong>Whitespace is law</strong> — one enforced indentation style, 4 spaces, no exceptions, no config. Crockford's view: formatting debates are a waste of human attention. Misty eliminates the debate entirely by making the compiler the arbiter.</li>
+            <li><strong>No commas in literals</strong> — Misty record and array literals drop the comma entirely. Whitespace and line breaks do the job. Feels strange for about 10 minutes, then obvious.</li>
+            <li><strong>Names can end in <code>?</code></strong> — predicate functions like <code>is_valid?</code> are a first-class naming convention baked into the grammar.</li>
+          </ul>
+
+          <div class="detail-subhead">The Wider Ecosystem He's Built</div>
+          <ul>
+            <li><strong>Nota & Wota</strong> — new message formats to replace JSON for inter-actor communication. Designed for the graph-shaped data JSON can't handle.</li>
+            <li><strong>DEC64</strong> — a numeric type that represents decimal fractions exactly. No more <code>0.1 + 0.2 = 0.30000000000000004</code>.</li>
+            <li><strong>Kim</strong> — a compact Unicode encoding that treats characters as the unit, not bytes.</li>
+            <li><strong>Seif</strong> — a secure communication protocol. Because if you're redesigning the language, you might as well redesign the transport layer too.</li>
+            <li><strong>Fash & Parseq</strong> — a hash function and an async sequencing library, respectively.</li>
+          </ul>
+
+          <div class="detail-subhead">The Roadmap</div>
+          <ul>
+            <li>Phase 1: bootstrap toolchain in JavaScript (tokenizer + parser are already live on the site)</li>
+            <li>Phase 2: self-host — rewrite all tooling in Misty itself</li>
+            <li>Phase 3: distributed runtime on the Procession Protocol</li>
+            <li>Phase 4: MistyOS</li>
+            <li>Phase 5: Misty on a chip</li>
+          </ul>
+
+          <div class="so-what">So what? Misty is public domain — Crockford is giving it away. It's a fully specified language, not a blog post. Whether it takes off or not, it's the most coherent answer to "what would you build if you could start over?" from someone who actually has the receipts to ask that question.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>generated for internal dev catchup · not for distribution</footer>
+</div>
+
+<script>
+  function toggle(btn) {
+    const container = btn.closest('.talk, .tldr-block');
+    const detail = container.querySelector('.detail');
+    const open = detail.classList.toggle('open');
+    const label = btn.getAttribute('data-label') || '▶ more';
+    btn.textContent = open ? '▼ less' : label;
+  }
+</script>
+</body>
+</html>
